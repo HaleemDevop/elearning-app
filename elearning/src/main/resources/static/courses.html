@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Courses</title>
+</head>
+<body>
+
+<h2>All Courses</h2>
+
+<button onclick="logout()">Logout</button>
+
+<div id="courses"></div>
+
+<script>
+
+    // Redirect if no token
+    if(!localStorage.getItem("token")){
+        window.location.href = "login.html";
+    }
+
+    let token = localStorage.getItem("token");
+
+    fetch("http://localhost:8080/courses", {
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    })
+    .then(res => {
+        if(res.status === 401){
+            window.location.href = "login.html";
+        }
+        return res.json();
+    })
+    .then(data => {
+
+        let output = "";
+
+        data.forEach(course => {
+            output += `
+                <div>
+                    <h3>${course.title}</h3>
+                    <p>${course.description}</p>
+                </div>
+                <hr>
+            `;
+        });
+
+        document.getElementById("courses").innerHTML = output;
+    });
+
+    function logout(){
+        localStorage.removeItem("token");
+        window.location.href = "login.html";
+    }
+
+</script>
+
+</body>
+</html>

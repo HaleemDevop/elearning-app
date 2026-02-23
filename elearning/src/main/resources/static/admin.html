@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel</title>
+</head>
+<body>
+
+<h2>Add Course (Admin)</h2>
+
+<input type="text" id="title" placeholder="Title"><br><br>
+<input type="text" id="description" placeholder="Description"><br><br>
+
+<button onclick="addCourse()">Add</button>
+
+<p id="msg"></p>
+
+<script>
+
+    if(!localStorage.getItem("token")){
+        window.location.href = "login.html";
+    }
+
+    let token = localStorage.getItem("token");
+
+    function addCourse(){
+
+        fetch("http://localhost:8080/courses", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token
+            },
+            body: JSON.stringify({
+                title: document.getElementById("title").value,
+                description: document.getElementById("description").value
+            })
+        })
+        .then(res => {
+            if(res.status === 403){
+                document.getElementById("msg").innerText = "Only Admin allowed";
+            }
+            else{
+                document.getElementById("msg").innerText = "Course Added";
+            }
+        });
+
+    }
+
+</script>
+
+</body>
+</html>
